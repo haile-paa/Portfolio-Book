@@ -43,6 +43,8 @@ export interface Project {
   status: ProjectStatus;
   year?: string;
   img?: string; // poster in /public/images. Leave out to show an auto-made placeholder
+  hero?: string; // small WebP (about 800px wide) for the 3D hero. Falls back to img
+  heroRatio?: number; // hero width / height, e.g. 800 / 451
   links: ProjectLink[]; // first link is the main button. Leave empty for none
 }
 
@@ -62,6 +64,8 @@ export interface Project {
     status: "In progress",
     year: "2026",
     img: "/images/my-app.jpg",
+    hero: "/images/hero-my-app.webp", // optional
+    heroRatio: 800 / 451, // optional
     links: [
       { label: "Visit site", href: "https://..." },
       { label: "GitHub", href: "https://github.com/..." },
@@ -77,6 +81,8 @@ export const PROJECTS: Project[] = [
     tags: ["Mobile app", "Delivery", "Payments"],
     status: "Live",
     img: "/images/pedal.jpg",
+    hero: "/images/hero-pedal.webp",
+    heroRatio: 800 / 451,
     links: [{ label: "Visit site", href: "https://pedal-delivery.vercel.app" }],
   },
   {
@@ -87,6 +93,8 @@ export const PROJECTS: Project[] = [
     tags: ["Mobile app", "Marketplace", "Amharic and English"],
     status: "Live",
     img: "/images/hulu.jpg",
+    hero: "/images/hero-hulu.webp",
+    heroRatio: 800 / 385,
     links: [{ label: "Visit site", href: "https://hulu-service.vercel.app" }],
   },
   {
@@ -97,6 +105,8 @@ export const PROJECTS: Project[] = [
     tags: ["Mobile app", "AI assistant", "Dashboard"],
     status: "Live",
     img: "/images/yova.jpg",
+    hero: "/images/hero-yova.webp",
+    heroRatio: 800 / 409,
     links: [{ label: "Visit site", href: "https://yova-virtual-assistant.vercel.app" }],
   },
 ];
