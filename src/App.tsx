@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { motion, type Variants } from "framer-motion";
 import Scene from "./components/Scene";
 import Chat from "./components/Chat";
@@ -238,8 +238,14 @@ function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
   );
 }
 
+// How many projects show at first, and how many more each "Show more" click adds.
+const PROJECTS_PER_PAGE = 2;
+
 function Work() {
   const n = PROJECTS.length;
+  const [shown, setShown] = useState(PROJECTS_PER_PAGE);
+  const visible = Math.min(shown, n);
+  const left = n - visible;
   return (
     <section id='work' className={wrap + " py-24"}>
       <h2 className='disp font-extrabold text-4xl md:text-5xl'>
@@ -250,10 +256,37 @@ function Work() {
         screen to the server.
       </p>
       <div className='mt-12'>
-        {PROJECTS.map((p, i) => (
+        {PROJECTS.slice(0, visible).map((p, i) => (
           <ProjectCard key={p.id} p={p} flip={i % 2 === 1} />
         ))}
       </div>
+      {n > PROJECTS_PER_PAGE && (
+        <div className='border-t ln pt-10 flex flex-col items-center gap-4'>
+          <p className='mut text-sm' aria-live='polite'>
+            Showing {visible} of {n} projects
+          </p>
+          {left > 0 ? (
+            <button
+              type='button'
+              className='btn btn-solid'
+              onClick={() => setShown(visible + PROJECTS_PER_PAGE)}
+            >
+              Show {Math.min(PROJECTS_PER_PAGE, left)} more
+            </button>
+          ) : (
+            <button
+              type='button'
+              className='btn btn-line'
+              onClick={() => {
+                setShown(PROJECTS_PER_PAGE);
+                document.getElementById("work")?.scrollIntoView();
+              }}
+            >
+              Show less
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

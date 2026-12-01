@@ -43,15 +43,16 @@ export interface Project {
   status: ProjectStatus;
   year?: string;
   img?: string; // poster in /public/images. Leave out to show an auto-made placeholder
-  hero?: string; // small WebP (about 800px wide) for the 3D hero. Falls back to img
+  hero?: string; // small WebP (about 800px wide) for the 3D hero. Leave out to keep the project out of the hero
   heroRatio?: number; // hero width / height, e.g. 800 / 451
   links: ProjectLink[]; // first link is the main button. Leave empty for none
 }
 
 /*
-  ADD A NEW APP: copy one block below, paste it at the TOP of the list, edit it.
+  ADD A NEW APP: copy one block below, paste it BELOW Pedal Delivery, edit it.
   1. Put the poster in public/images/ (optional, a placeholder shows without it).
   2. Fill in the fields. Links are optional, add as many as you like.
+     Keep Pedal Delivery first: paste new projects right below it.
   3. Run npm run build and deploy. The grid, the 3D hero and the chat
      assistant all update from this list. No other file needs changes.
 
@@ -74,6 +75,29 @@ export interface Project {
 */
 export const PROJECTS: Project[] = [
   {
+    id: "pedal",
+    name: "Pedal Delivery",
+    kind: "Food delivery for Bahir Dar",
+    desc: "Browse local restaurants, order, and pay with TeleBirr, CBE bank transfer or cash on delivery.",
+    tags: ["Mobile app", "Delivery", "Payments"],
+    status: "Live",
+    img: "/images/pedal.jpg",
+    hero: "/images/hero-pedal.webp",
+    heroRatio: 800 / 451,
+    links: [{ label: "Visit site", href: "https://pedal-delivery.vercel.app" }],
+  },
+  {
+    id: "birrpulse",
+    name: "Birr Pulse",
+    kind: "Money tracker from your bank SMS",
+    desc: "Turns bank messages into income, expenses, budgets and debts. Made for Ethiopia, in Amharic and English.",
+    tags: ["Mobile app", "Finance", "Amharic and English"],
+    status: "Live",
+    year: "2026",
+    img: "/images/birrpulse.jpg",
+    links: [{ label: "Visit site", href: "https://birr-pulse.vercel.app" }],
+  },
+  {
     id: "tikit",
     name: "Tikit.",
     kind: "Event tickets for Addis Ababa",
@@ -85,18 +109,6 @@ export const PROJECTS: Project[] = [
     hero: "/images/hero-tikit.webp",
     heroRatio: 800 / 450,
     links: [{ label: "Visit site", href: "https://tikit-blog.vercel.app/" }],
-  },
-  {
-    id: "pedal",
-    name: "Pedal Delivery",
-    kind: "Food delivery for Bahir Dar",
-    desc: "Browse local restaurants, order, and pay with TeleBirr, CBE bank transfer or cash on delivery.",
-    tags: ["Mobile app", "Delivery", "Payments"],
-    status: "Live",
-    img: "/images/pedal.jpg",
-    hero: "/images/hero-pedal.webp",
-    heroRatio: 800 / 451,
-    links: [{ label: "Visit site", href: "https://pedal-delivery.vercel.app" }],
   },
   {
     id: "hulu",

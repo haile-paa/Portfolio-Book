@@ -26,17 +26,18 @@ interface Card {
 
 const RY = -0.32;
 // Stack positions, front to back. The first projects in PROJECTS that have a
-// poster fill them, so the project at the top of the list is the front card.
+// `hero` image fill them, so Pedal Delivery (first in the list) is the front card.
+// Projects without `hero` never appear here.
 const SLOTS = [
   { w: 3.7, x: -0.55, y: -1.5, z: 1.1 },
   { w: 3.5, x: 0.35, y: 0.1, z: 0 },
   { w: 3.3, x: 1.15, y: 1.5, z: -1.2 },
 ];
-const CARDS: Card[] = PROJECTS.filter((p) => p.hero ?? p.img)
+const CARDS: Card[] = PROJECTS.filter((p) => p.hero)
   .slice(0, SLOTS.length)
   .map((p, i) => ({
     name: p.name,
-    src: (p.hero ?? p.img)!,
+    src: p.hero!,
     ratio: p.heroRatio ?? 16 / 9,
     ry: RY,
     ...SLOTS[i],
