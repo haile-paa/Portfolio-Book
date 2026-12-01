@@ -45,7 +45,10 @@ function getReply(q: string): string {
   const p = PROJECTS.find(
     (x) => t.includes(x.id) || t.includes(x.name.toLowerCase()),
   );
-  if (p) return `${p.name}: ${p.desc} Read more at ${p.url}`;
+  if (p) {
+    const link = p.links[0]?.href;
+    return `${p.name}: ${p.desc}${link ? ` Read more at ${link}` : ""}`;
+  }
   if (/project|work|app|built|portfolio/.test(t))
     return `I've built ${PROJECTS.map((x) => x.name).join(", ")}. Ask me about any of them.`;
   if (
@@ -86,10 +89,9 @@ export default function Chat() {
   useEffect(() => {
     store.set("chat_msgs", JSON.stringify(msgs.slice(-60)));
   }, [msgs]);
-  useEffect(
-    () => end.current?.scrollIntoView({ behavior: "smooth" }),
-    [msgs, typing, open],
-  );
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [msgs, typing, open]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     addEventListener("keydown", k);

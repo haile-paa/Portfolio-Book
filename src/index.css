@@ -7,6 +7,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hanken Grotesk',
 .mut{color:var(--mut)}.ln{border-color:var(--ln)}
 .hero{background:radial-gradient(60% 70% at 75% 45%,rgba(43,184,154,.22),transparent 70%),#0F2A22;color:#F3EFE4}
 .btn{display:inline-block;padding:.85rem 1.5rem;border-radius:999px;font-weight:600;transition:transform .2s,background .2s}
+.btn-solid{background:var(--fg);color:var(--bg)}
+.btn-line{border:1px solid var(--ln)}.btn-line:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.chip{border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:.3rem .8rem;font-size:.8rem;font-weight:500}
 .btn:hover{transform:translateY(-2px)}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

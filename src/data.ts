@@ -18,43 +18,86 @@ export const CONTACT = {
   linkedin: "https://www.linkedin.com/in/haileyesus-404795264",
 };
 
-export interface Project {
-  id: string;
-  name: string;
-  kind: string;
-  url: string;
-  img: string;
-  desc: string;
-  tags: string;
+export const PROFILE = {
+  name: "Haileyesus Eyasu",
+  photo: "/images/haile.jpg",
+  photoAlt: "Portrait of Haileyesus Eyasu",
+  title: "Full-stack developer",
+  about: [
+    "I design and build mobile apps and the web platforms behind them: React Native on the phone, Go and MongoDB on the server, and a site that explains each product.",
+    "Every app here is live, made for real users in Ethiopia, and ships with Amharic and English in mind.",
+  ],
+};
+
+export type ProjectStatus = "Live" | "In progress" | "Coming soon";
+export interface ProjectLink {
+  label: string; // button text, e.g. "Visit site", "GitHub", "Download APK"
+  href: string;
 }
-// Order: Pedal Delivery, Hulu Service, YOVA
+export interface Project {
+  id: string; // unique, lowercase, no spaces
+  name: string;
+  kind: string; // one line: what it is
+  desc: string; // two sentences max
+  tags: string[];
+  status: ProjectStatus;
+  year?: string;
+  img?: string; // poster in /public/images. Leave out to show an auto-made placeholder
+  links: ProjectLink[]; // first link is the main button. Leave empty for none
+}
+
+/*
+  ADD A NEW APP: copy one block below, paste it at the TOP of the list, edit it.
+  1. Put the poster in public/images/ (optional, a placeholder shows without it).
+  2. Fill in the fields. Links are optional, add as many as you like.
+  3. Run npm run build and deploy. The grid, the 3D hero and the chat
+     assistant all update from this list. No other file needs changes.
+
+  {
+    id: "my-app",
+    name: "My App",
+    kind: "What it is in a few words",
+    desc: "What it does for people, in one or two sentences.",
+    tags: ["React Native", "Go"],
+    status: "In progress",
+    year: "2026",
+    img: "/images/my-app.jpg",
+    links: [
+      { label: "Visit site", href: "https://..." },
+      { label: "GitHub", href: "https://github.com/..." },
+    ],
+  },
+*/
 export const PROJECTS: Project[] = [
   {
     id: "pedal",
     name: "Pedal Delivery",
     kind: "Food delivery for Bahir Dar",
-    url: "https://pedal-delivery.vercel.app",
-    img: "/images/pedal.jpg",
     desc: "Browse local restaurants, order, and pay with TeleBirr, CBE bank transfer or cash on delivery.",
-    tags: "Mobile app, Delivery, Payments",
+    tags: ["Mobile app", "Delivery", "Payments"],
+    status: "Live",
+    img: "/images/pedal.jpg",
+    links: [{ label: "Visit site", href: "https://pedal-delivery.vercel.app" }],
   },
   {
     id: "hulu",
     name: "Hulu Service",
     kind: "Local service marketplace",
-    url: "https://hulu-service.vercel.app",
-    img: "/images/hulu.jpg",
     desc: "Find electricians, plumbers, cleaners and tutors and book them in Amharic or English, with a direct APK download.",
-    tags: "Mobile app, Marketplace, Amharic and English",
+    tags: ["Mobile app", "Marketplace", "Amharic and English"],
+    status: "Live",
+    img: "/images/hulu.jpg",
+    links: [{ label: "Visit site", href: "https://hulu-service.vercel.app" }],
   },
   {
     id: "yova",
     name: "YOVA",
     kind: "Virtual assistant app",
-    url: "https://yova-virtual-assistant.vercel.app",
-    img: "/images/yova.jpg",
     desc: "Your schedule, notes, tasks and an AI assistant on one calm dashboard. The blog documents how it was built.",
-    tags: "Mobile app, AI assistant, Dashboard",
+    tags: ["Mobile app", "AI assistant", "Dashboard"],
+    status: "Live",
+    img: "/images/yova.jpg",
+    links: [{ label: "Visit site", href: "https://yova-virtual-assistant.vercel.app" }],
   },
 ];
 

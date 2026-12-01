@@ -1,11 +1,15 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const CARDS: [string, number, number, number, number, number][] = [
-  ["/images/pedal.jpg", 1.77, -1.1, 1.35, -1.2, 0.28],
-  ["/images/hulu.jpg", 2.08, 1.0, -0.1, 0.5, -0.22],
-  ["/images/yova.jpg", 1.95, -1.0, -1.6, -0.2, 0.16],
+import { PROJECTS } from "../data";
+
+// Floating slots (x, y, z, rotationY). The first projects with a poster fill them.
+const SLOTS: [number, number, number, number][] = [
+  [-1.1, 1.35, -1.2, 0.28],
+  [1.0, -0.1, 0.5, -0.22],
+  [-1.0, -1.6, -0.2, 0.16],
 ];
+const POSTERS = PROJECTS.filter((p) => p.img).slice(0, SLOTS.length);
 
 export default function Scene() {
   const ref = useRef<HTMLDivElement>(null);
@@ -28,24 +32,30 @@ export default function Scene() {
     s.add(g);
     const amber = 0xf2a93b,
       loader = new THREE.TextureLoader();
-    const cards = CARDS.map(([src, a, x, y, z, ry], i) => {
-      const tex = loader.load(src);
+    const disposables: { dispose(): void }[] = [];
+    const cards = POSTERS.map((p, i) => {
+      const [x, y, z, ry] = SLOTS[i];
+      const tex = loader.load(p.img!, () => {
+        const im = tex.image as HTMLImageElement;
+        m.scale.y = im.height / im.width;
+        if (calm) draw();
+      });
       tex.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.PlaneGeometry(3.5, 3.5 / a);
-      const m = new THREE.Mesh(
-        geo,
-        new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }),
-      );
-      m.add(
-        new THREE.LineSegments(
-          new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({
-            color: amber,
-            transparent: true,
-            opacity: 0.6,
-          }),
-        ),
-      );
+      const geo = new THREE.PlaneGeometry(3.5, 3.5);
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        side: THREE.DoubleSide,
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.scale.y = 9 / 16;
+      const eg = new THREE.EdgesGeometry(geo);
+      const em = new THREE.LineBasicMaterial({
+        color: amber,
+        transparent: true,
+        opacity: 0.6,
+      });
+      m.add(new THREE.LineSegments(eg, em));
+      disposables.push(tex, geo, mat, eg, em);
       m.position.set(x, y, z);
       m.rotation.y = ry;
       g.add(m);
@@ -136,6 +146,13 @@ export default function Scene() {
       cancelAnimationFrame(raf);
       removeEventListener("pointermove", move);
       ro.disconnect();
+      disposables.forEach((d) => d.dispose());
+      ring.geometry.dispose();
+      (ring.material as THREE.Material).dispose();
+      mesh.geometry.dispose();
+      (mesh.material as THREE.Material).dispose();
+      pg.dispose();
+      (pts.material as THREE.Material).dispose();
       r.dispose();
       el.removeChild(r.domElement);
     };
@@ -145,7 +162,7 @@ export default function Scene() {
       ref={ref}
       className='w-full h-[360px] md:h-[600px]'
       role='img'
-      aria-label='Floating 3D previews of the Pedal Delivery, Hulu Service and YOVA apps'
+      aria-label={`Floating 3D previews of ${POSTERS.map((p) => p.name).join(", ")}`}
     />
   );
 }
