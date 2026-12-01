@@ -74,6 +74,19 @@ export interface Project {
 */
 export const PROJECTS: Project[] = [
   {
+    id: "tikit",
+    name: "Tikit.",
+    kind: "Event tickets for Addis Ababa",
+    desc: "Pick your ticket, pay with Telebirr, CBE or Bank of Abyssinia, and carry your QR on your phone. No sign-up.",
+    tags: ["Web app", "Ticketing", "Payments"],
+    status: "Live",
+    year: "2026",
+    img: "/images/tikit.jpg",
+    hero: "/images/hero-tikit.webp",
+    heroRatio: 800 / 450,
+    links: [{ label: "Visit site", href: "https://tikit-blog.vercel.app/" }],
+  },
+  {
     id: "pedal",
     name: "Pedal Delivery",
     kind: "Food delivery for Bahir Dar",
