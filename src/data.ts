@@ -49,10 +49,10 @@ export interface Project {
 }
 
 /*
-  ADD A NEW APP: copy one block below, paste it BELOW Pedal Delivery, edit it.
+  ADD A NEW APP: copy one block below, paste it BELOW Tikit, edit it.
   1. Put the poster in public/images/ (optional, a placeholder shows without it).
   2. Fill in the fields. Links are optional, add as many as you like.
-     Keep Pedal Delivery first: paste new projects right below it.
+     Keep Pedal Delivery first and Tikit second: paste new projects below Tikit.
   3. Run npm run build and deploy. The grid, the 3D hero and the chat
      assistant all update from this list. No other file needs changes.
 
@@ -87,17 +87,6 @@ export const PROJECTS: Project[] = [
     links: [{ label: "Visit site", href: "https://pedal-delivery.vercel.app" }],
   },
   {
-    id: "birrpulse",
-    name: "Birr Pulse",
-    kind: "Money tracker from your bank SMS",
-    desc: "Turns bank messages into income, expenses, budgets and debts. Made for Ethiopia, in Amharic and English.",
-    tags: ["Mobile app", "Finance", "Amharic and English"],
-    status: "Live",
-    year: "2026",
-    img: "/images/birrpulse.jpg",
-    links: [{ label: "Visit site", href: "https://birr-pulse.vercel.app" }],
-  },
-  {
     id: "tikit",
     name: "Tikit.",
     kind: "Event tickets for Addis Ababa",
@@ -109,6 +98,17 @@ export const PROJECTS: Project[] = [
     hero: "/images/hero-tikit.webp",
     heroRatio: 800 / 450,
     links: [{ label: "Visit site", href: "https://tikit-blog.vercel.app/" }],
+  },
+  {
+    id: "birrpulse",
+    name: "Birr Pulse",
+    kind: "Money tracker from your bank SMS",
+    desc: "Turns bank messages into income, expenses, budgets and debts. Made for Ethiopia, in Amharic and English.",
+    tags: ["Mobile app", "Finance", "Amharic and English"],
+    status: "Live",
+    year: "2026",
+    img: "/images/birrpulse.jpg",
+    links: [{ label: "Visit site", href: "https://birr-pulse.vercel.app" }],
   },
   {
     id: "hulu",
