@@ -183,8 +183,7 @@ export default function Scene() {
       };
 
       // 2) Soft background glows
-      const tealGlow = radialTexture([[0, "rgba(43,184,154,.55)"], [1, "rgba(43,184,154,0)"]]);
-      const amberGlow = radialTexture([[0, "rgba(242,169,59,.45)"], [1, "rgba(242,169,59,0)"]]);
+      const amberGlow = radialTexture([[0, "rgba(242,169,59,.34)"], [1, "rgba(242,169,59,0)"]]);
       const glow = (tex: import("three").Texture, x: number, y: number, size: number) => {
         const m = track(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
         const s = new THREE.Sprite(m);
@@ -193,8 +192,7 @@ export default function Scene() {
         s.renderOrder = -2;
         world.add(s);
       };
-      glow(tealGlow, 1.2, 0.8, 11);
-      glow(amberGlow, -1.8, -2, 7);
+      glow(amberGlow, -1.1, -1.2, 3.6);
 
       // 3) Cards: rounded, textured, with a soft shadow and a hairline border
       const shadowTex = shadowTexture();
@@ -244,7 +242,7 @@ export default function Scene() {
       const dot = radialTexture([[0, "rgba(255,214,140,1)"], [1, "rgba(255,214,140,0)"]]);
       const pts = new THREE.Points(
         pg,
-        track(new THREE.PointsMaterial({ map: dot, size: 0.12, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })),
+        track(new THREE.PointsMaterial({ map: dot, size: 0.1, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })),
       );
       world.add(pts);
 
@@ -327,7 +325,7 @@ export default function Scene() {
   return (
     <div
       ref={host}
-      className='relative w-full h-[360px] md:h-[600px] [--h:360px] md:[--h:600px] overflow-visible'
+      className='relative w-full h-[340px] md:h-[500px] [--h:340px] md:[--h:500px] overflow-visible'
       style={{ "--u": `calc(var(--h) / ${VISIBLE_H.toFixed(3)})` } as React.CSSProperties}
       role='img'
       aria-label={`Floating previews of ${CARDS.map((c) => c.name).join(", ")}`}

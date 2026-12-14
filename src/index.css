@@ -1,15 +1,22 @@
 @import "tailwindcss";
-:root{--bg:#F6F4EE;--fg:#14201C;--mut:#5B6A64;--ln:#D9D6CB;--ac:#F2A93B;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1713;--fg:#EDEAE0;--mut:#93A39B;--ln:#22332C}}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.disp{font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;letter-spacing:-.025em}
+
+/* Dark is the default. The toggle in the dock sets data-theme on <html>. */
+:root{--bg:#0E0E10;--fg:#F2F1ED;--mut:#8D8D96;--ln:rgba(255,255,255,.09);--ln-hi:rgba(255,255,255,.2);--card:#141416;--ac:#F2A93B;--grid:rgba(255,255,255,.035);padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme="light"]{--bg:#F6F4EE;--fg:#17181A;--mut:#6B6B70;--ln:rgba(0,0,0,.1);--ln-hi:rgba(0,0,0,.28);--card:#FBFAF6;--grid:rgba(0,0,0,.04)}
+html{scroll-behavior:smooth;scroll-padding-top:24px;color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(70% 55% at 50% 0%,#000,transparent);mask-image:radial-gradient(70% 55% at 50% 0%,#000,transparent)}
+.disp{font-family:'Outfit',system-ui,sans-serif;letter-spacing:-.03em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em}
 .mut{color:var(--mut)}.ln{border-color:var(--ln)}
-.hero{background:radial-gradient(60% 70% at 75% 45%,rgba(43,184,154,.22),transparent 70%),#0F2A22;color:#F3EFE4}
-.btn{display:inline-block;padding:.85rem 1.5rem;border-radius:999px;font-weight:600;transition:transform .2s,background .2s}
+.surface{background:var(--card);border:1px solid var(--ln);border-radius:1rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;border-radius:999px;font-weight:500;font-size:.92rem;transition:transform .2s,background .2s,border-color .2s}
 .btn-solid{background:var(--fg);color:var(--bg)}
-.btn-line{border:1px solid var(--ln)}.btn-line:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.chip{border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:.3rem .8rem;font-size:.8rem;font-weight:500}
+.btn-line{border:1px solid var(--ln-hi)}.btn-line:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .btn:hover{transform:translateY(-2px)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--ln);border-radius:.6rem;padding:.3rem .65rem;font-size:.78rem;color:color-mix(in srgb,var(--fg) 82%,transparent)}
+.ph{background:radial-gradient(70% 90% at 70% 15%,rgba(242,169,59,.2),transparent 70%),var(--card)}
+html[data-theme="light"] .wordmark{background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}

@@ -1,114 +1,258 @@
-import { useRef, useState, type ReactNode } from "react";
-import { motion, type Variants } from "framer-motion";
+import { useEffect, useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
+import {
+  LuArrowUpRight,
+  LuAward,
+  LuBriefcase,
+  LuCode,
+  LuFileText,
+  LuGithub,
+  LuGraduationCap,
+  LuLayoutGrid,
+  LuLinkedin,
+  LuMail,
+  LuMapPin,
+  LuMessageCircle,
+  LuMoon,
+  LuServer,
+  LuSmartphone,
+  LuGlobe,
+  LuSun,
+  LuUser,
+} from "react-icons/lu";
 import Scene from "./components/Scene";
 import Chat from "./components/Chat";
 import {
+  ABOUT,
   CONTACT,
+  JOURNEY,
   PROFILE,
   PROJECTS,
   RESUME,
   STACK,
+  type Milestone,
   type Project,
+  type ProjectCategory,
   type ProjectStatus,
 } from "./data";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
-const stagger: Variants = { show: { transition: { staggerChildren: 0.14 } } };
-const rise: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } },
-};
-const wrap = "px-6 md:px-12 max-w-[1280px] mx-auto";
-const amberBtn = { background: "var(--ac)", color: "#14201C" };
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.7, ease },
+} as const;
+const wrap = "px-6 md:px-10 max-w-[1040px] mx-auto";
 
-function Tilt({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const move = (e: React.PointerEvent) => {
-    const b = ref.current!.getBoundingClientRect();
-    const x = (e.clientX - b.left) / b.width - 0.5,
-      y = (e.clientY - b.top) / b.height - 0.5;
-    ref.current!.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.02)`;
-  };
+function H2({ a, b, right }: { a: string; b: string; right?: React.ReactNode }) {
   return (
-    <div
-      ref={ref}
-      onPointerMove={move}
-      onPointerLeave={() => (ref.current!.style.transform = "")}
-      className='transition-transform duration-200 will-change-transform'
-    >
-      {children}
+    <div className='flex items-end justify-between gap-4'>
+      <h2 className='disp font-semibold text-3xl md:text-4xl'>
+        {a} <span className='mut'>{b}</span>
+      </h2>
+      {right}
     </div>
   );
 }
 
-function Hero() {
+/* ---------- Dock (floating bottom navigation) ---------- */
+
+const DOCK = [
+  { id: "work", label: "Work", Icon: LuLayoutGrid },
+  { id: "about", label: "About", Icon: LuUser },
+  { id: "journey", label: "Journey", Icon: LuBriefcase },
+  { id: "craft", label: "Craft", Icon: LuCode },
+  { id: "contact", label: "Contact", Icon: LuMessageCircle },
+] as const;
+
+function Dock() {
+  const [active, setActive] = useState("top");
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme ?? "dark",
+  );
+
+  useEffect(() => {
+    const ids = ["top", ...DOCK.map((d) => d.id)];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  const flip = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  const item =
+    "relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--fg)_9%,transparent)]";
   return (
-    <header id='top' className='hero'>
-      <nav className='flex items-center justify-between px-6 md:px-12 py-6'>
+    <nav
+      aria-label='Sections'
+      className='fixed left-1/2 -translate-x-1/2 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-1 rounded-full border p-1.5 backdrop-blur-xl shadow-2xl'
+      style={{
+        borderColor: "var(--ln)",
+        background: "color-mix(in srgb, var(--bg) 72%, transparent)",
+      }}
+    >
+      <a href='#top' className={item} aria-label='Home' title='Home'>
+        <img
+          src={PROFILE.photo}
+          alt=''
+          width={32}
+          height={32}
+          className='h-8 w-8 rounded-full object-cover object-top'
+        />
+      </a>
+      <span className='mx-1 h-6 w-px' style={{ background: "var(--ln)" }} />
+      {DOCK.map(({ id, label, Icon }) => (
         <a
-          href='#top'
-          className='flex items-center gap-3'
-          aria-label={PROFILE.name + ", home"}
+          key={id}
+          href={"#" + id}
+          className={item}
+          aria-label={label}
+          title={label}
+          aria-current={active === id ? "true" : undefined}
+          style={
+            active === id
+              ? { background: "color-mix(in srgb, var(--fg) 11%, transparent)" }
+              : undefined
+          }
         >
-          <img
-            src={PROFILE.photo}
-            alt=''
-            width={40}
-            height={40}
-            className='h-10 w-10 rounded-full object-cover object-top ring-2 ring-[var(--ac)]'
-          />
-          <span className='disp font-extrabold text-lg hidden sm:inline'>
-            {PROFILE.name}
-          </span>
+          <Icon size={19} aria-hidden />
+          {active === id && (
+            <span
+              aria-hidden
+              className='absolute bottom-1 h-1 w-1 rounded-full'
+              style={{ background: "var(--ac)" }}
+            />
+          )}
         </a>
-        <div className='flex gap-5 sm:gap-6 text-sm text-[#B9C7C0]'>
-          {["Work", "About", "Stack", "Contact"].map((l) => (
-            <a
-              key={l}
-              href={"#" + l.toLowerCase()}
-              className='hover:text-white transition-colors'
-            >
-              {l}
-            </a>
-          ))}
-        </div>
-      </nav>
-      <div className={wrap + " pb-10 grid md:grid-cols-2 items-center gap-4"}>
-        <motion.div variants={stagger} initial='hidden' animate='show'>
-          <motion.h1
-            variants={rise}
-            className='disp font-extrabold text-5xl sm:text-6xl lg:text-7xl leading-[.98]'
-          >
-            Haileyesus
-            <br />
-            Eyasu
-          </motion.h1>
-          <motion.p
-            variants={rise}
-            className='mt-6 text-lg md:text-xl text-[#C5D1CB] max-w-md'
-          >
-            Full-stack developer. I build mobile apps and the web platforms
-            behind them.
-          </motion.p>
-          <motion.div variants={rise} className='mt-9 flex flex-wrap gap-3'>
-            <a href='#work' className='btn' style={amberBtn}>
-              See my work
-            </a>
+      ))}
+      <span className='mx-1 h-6 w-px' style={{ background: "var(--ln)" }} />
+      <button
+        type='button'
+        onClick={flip}
+        className={item}
+        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        title='Theme'
+      >
+        {theme === "dark" ? <LuSun size={19} aria-hidden /> : <LuMoon size={19} aria-hidden />}
+      </button>
+    </nav>
+  );
+}
+
+/* ---------- Hero ---------- */
+
+function LocalTime() {
+  const fmt = () => {
+    try {
+      return new Date().toLocaleTimeString("en-GB", {
+        timeZone: "Africa/Addis_Ababa",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return "";
+    }
+  };
+  const [t, setT] = useState(fmt);
+  useEffect(() => {
+    const id = setInterval(() => setT(fmt()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return t ? (
+    <span className='mono text-xs'>
+      {t} <span className='mut'>local time</span>
+    </span>
+  ) : null;
+}
+
+function Avatar() {
+  return (
+    <img
+      src={PROFILE.photo}
+      alt={PROFILE.photoAlt}
+      width={128}
+      height={128}
+      className='h-28 w-28 md:h-32 md:w-32 rounded-full object-cover object-top border ln'
+    />
+  );
+}
+
+function Hero() {
+  const social = [
+    { href: CONTACT.github, label: "GitHub", Icon: LuGithub },
+    { href: CONTACT.linkedin, label: "LinkedIn", Icon: LuLinkedin },
+    { href: "mailto:" + CONTACT.email, label: "Email", Icon: LuMail },
+  ];
+  return (
+    <header id='top' className={wrap + " pt-10 md:pt-14 pb-12"}>
+      <div className='grid md:grid-cols-[1fr_1fr] items-center gap-10 md:gap-6'>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease }}
+        >
+          <Avatar />
+          <h1 className='disp font-semibold text-4xl sm:text-5xl lg:text-[3.3rem] mt-4 leading-[1.05]'>
+            {PROFILE.name}
+          </h1>
+          <p className='mut text-xl mt-3'>{PROFILE.title}</p>
+          <p className='mt-6 max-w-md leading-relaxed text-lg'>
+            {PROFILE.about[0]}
+          </p>
+          <p className='mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mut'>
+            <span className='inline-flex items-center gap-1.5'>
+              <LuMapPin size={15} aria-hidden /> Addis Ababa, Ethiopia
+            </span>
+            <LocalTime />
+          </p>
+          <div className='mt-7 flex flex-wrap items-center gap-3'>
             <a
               href={RESUME}
               target='_blank'
               rel='noopener noreferrer'
-              className='btn border border-[#41594F] hover:bg-white/5'
+              className='btn btn-solid'
             >
-              View Resume
+              View resume
             </a>
-            <a
-              href='#contact'
-              className='btn border border-[#41594F] hover:bg-white/5'
-            >
+            <a href='#contact' className='btn btn-line'>
               Get in touch
             </a>
-          </motion.div>
+            <a href='#work' className='btn px-2 mut hover:text-[var(--fg)]'>
+              See my work <LuArrowUpRight size={16} aria-hidden />
+            </a>
+          </div>
+          <ul className='mt-7 flex gap-2.5'>
+            {social.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel='noopener noreferrer'
+                  aria-label={label}
+                  title={label}
+                  className='grid h-10 w-10 place-items-center rounded-full border ln mut transition-colors hover:text-[var(--fg)] hover:border-[var(--ln-hi)]'
+                >
+                  <Icon size={17} aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
         </motion.div>
         <Scene />
       </div>
@@ -116,11 +260,21 @@ function Hero() {
   );
 }
 
+/* ---------- Work ---------- */
+
 const STATUS_DOT: Record<ProjectStatus, string> = {
   Live: "#2BB89A",
   "In progress": "#F2A93B",
-  "Coming soon": "#93A39B",
+  "Coming soon": "#8D8D96",
 };
+
+function host(p: Project) {
+  try {
+    return new URL(p.links[0].href).host;
+  } catch {
+    return "";
+  }
+}
 
 function Poster({ p }: { p: Project }) {
   if (p.img)
@@ -129,7 +283,7 @@ function Poster({ p }: { p: Project }) {
         src={p.img}
         alt={`${p.name} poster`}
         loading='lazy'
-        className='w-full block'
+        className='h-full w-full object-contain'
       />
     );
   const initials = p.name
@@ -142,98 +296,98 @@ function Poster({ p }: { p: Project }) {
     <div
       role='img'
       aria-label={`${p.name} poster coming soon`}
-      className='hero relative grid aspect-video place-items-center overflow-hidden'
+      className='ph relative grid h-full w-full place-items-center overflow-hidden'
     >
       <span
         aria-hidden
-        className='disp absolute select-none font-extrabold leading-none text-[#F3EFE4]/[.07] text-[clamp(7rem,22vw,16rem)]'
+        className='disp absolute select-none font-semibold leading-none opacity-[.06] text-[clamp(6rem,16vw,11rem)]'
       >
         {initials}
       </span>
-      <div className='relative text-center px-6'>
-        <p className='disp font-extrabold text-3xl md:text-4xl'>{p.name}</p>
-        <p className='mt-2 text-sm text-[#B9C7C0]'>Poster coming soon</p>
+      <div className='relative text-center px-4'>
+        <p className='disp font-semibold text-2xl'>{p.name}</p>
+        <p className='mut mt-1 text-sm'>Poster coming soon</p>
       </div>
     </div>
   );
 }
 
-function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
+function ProjectCard({ p, n }: { p: Project; n: number }) {
   const [main, ...more] = p.links;
-  const frame = "block overflow-hidden rounded-2xl border ln shadow-xl";
+  const h = host(p);
   return (
     <motion.article
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, ease }}
-      className='grid md:grid-cols-12 gap-8 md:gap-12 items-center py-14 border-t ln'
+      {...reveal}
+      className='surface group relative flex flex-col p-4 transition-colors hover:border-[var(--ln-hi)]'
     >
-      <div className={"md:col-span-7 " + (flip ? "md:order-2" : "")}>
-        <Tilt>
-          {main ? (
-            <a
-              href={main.href}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${main.label}: ${p.name}`}
-              className={frame}
-            >
-              <Poster p={p} />
-            </a>
-          ) : (
-            <div className={frame}>
-              <Poster p={p} />
-            </div>
-          )}
-        </Tilt>
+      <div className='mono flex items-center gap-3 text-[11px] mut'>
+        <span>{String(n).padStart(2, "0")}</span>
+        <span
+          aria-hidden
+          className='h-px w-8'
+          style={{ background: "var(--ac)" }}
+        />
+        <span className='inline-flex items-center gap-1.5 uppercase'>
+          <span
+            aria-hidden
+            className='h-1.5 w-1.5 rounded-full'
+            style={{ background: STATUS_DOT[p.status] }}
+          />
+          {p.status}
+        </span>
+        <span className='ml-auto truncate normal-case'>{h}</span>
       </div>
-      <div className='md:col-span-5'>
-        <div className='flex items-center gap-3 text-sm'>
-          <span className='inline-flex items-center gap-2 rounded-full border ln px-3 py-1 font-medium'>
-            <span
-              aria-hidden
-              className='h-2 w-2 rounded-full'
-              style={{ background: STATUS_DOT[p.status] }}
-            />
-            {p.status}
-          </span>
-          {p.year && <span className='mut'>{p.year}</span>}
+      <div
+        className='mt-3 aspect-video overflow-hidden rounded-xl border ln'
+        style={{ background: "var(--bg)" }}
+      >
+        <Poster p={p} />
+      </div>
+      <div className='mt-4 flex items-start justify-between gap-3'>
+        <div className='min-w-0'>
+          <h3 className='disp text-xl font-semibold leading-tight'>
+            {p.name}
+            {p.year && <span className='mut text-sm font-normal ml-2'>{p.year}</span>}
+          </h3>
+          <p className='mut text-sm mt-0.5'>{p.kind}</p>
         </div>
-        <h3 className='disp font-extrabold text-4xl mt-4'>{p.name}</h3>
-        <p className='mut mt-1'>{p.kind}</p>
-        <p className='mt-4 leading-relaxed max-w-md'>{p.desc}</p>
-        <ul className='mt-5 flex flex-wrap gap-2' aria-label='Built with'>
-          {p.tags.map((t) => (
-            <li key={t} className='chip'>
-              {t}
-            </li>
-          ))}
-        </ul>
         {main && (
-          <div className='mt-7 flex flex-wrap gap-3'>
-            <a
-              href={main.href}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='btn btn-solid'
-            >
-              {main.label}
-            </a>
-            {more.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='btn btn-line'
-              >
-                {l.label}
-              </a>
-            ))}
-          </div>
+          <a
+            href={main.href}
+            target='_blank'
+            rel='noopener noreferrer'
+            aria-label={`${main.label}: ${p.name}`}
+            className='grid h-9 w-9 shrink-0 place-items-center rounded-full border ln transition-colors group-hover:bg-[var(--fg)] group-hover:text-[var(--bg)] after:absolute after:inset-0 after:rounded-2xl'
+          >
+            <LuArrowUpRight size={17} aria-hidden />
+          </a>
         )}
       </div>
+      <p className='mt-3 text-sm leading-relaxed text-[color-mix(in_srgb,var(--fg)_78%,transparent)]'>
+        {p.desc}
+      </p>
+      <ul className='mt-4 flex flex-wrap gap-2' aria-label='Built with'>
+        {p.tags.map((t) => (
+          <li key={t} className='chip'>
+            {t}
+          </li>
+        ))}
+      </ul>
+      {more.length > 0 && (
+        <div className='relative z-10 mt-4 flex flex-wrap gap-3 text-sm'>
+          {more.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='underline underline-offset-4 mut hover:text-[var(--fg)]'
+            >
+              {l.label}
+            </a>
+          ))}
+        </div>
+      )}
     </motion.article>
   );
 }
@@ -241,29 +395,90 @@ function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
 // How many projects show at first, and how many more each "Show more" click adds.
 const PROJECTS_PER_PAGE = 2;
 
+const TABS: { id: ProjectCategory; label: string }[] = [
+  { id: "website", label: "Websites" },
+  { id: "app", label: "Applications" },
+];
+
 function Work() {
-  const n = PROJECTS.length;
+  // Websites are selected by default.
+  const [tab, setTab] = useState<ProjectCategory>("website");
   const [shown, setShown] = useState(PROJECTS_PER_PAGE);
+  const items = PROJECTS.filter((p) => p.category === tab);
+  const n = items.length;
   const visible = Math.min(shown, n);
   const left = n - visible;
+  const pick = (t: ProjectCategory) => {
+    setTab(t);
+    setShown(PROJECTS_PER_PAGE);
+  };
   return (
-    <section id='work' className={wrap + " py-24"}>
-      <h2 className='disp font-extrabold text-4xl md:text-5xl'>
-        Selected work
-      </h2>
-      <p className='mut mt-3 max-w-md'>
-        {n} {n === 1 ? "app" : "apps"} I designed and built, from the phone
-        screen to the server.
-      </p>
-      <div className='mt-12'>
-        {PROJECTS.slice(0, visible).map((p, i) => (
-          <ProjectCard key={p.id} p={p} flip={i % 2 === 1} />
+    <section id='work' className={wrap + " py-16"}>
+      <motion.div {...reveal}>
+        <H2
+          a="Things I've"
+          b='built.'
+          right={
+            <a
+              href={CONTACT.github}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='mut text-sm hover:text-[var(--fg)] inline-flex items-center gap-1'
+            >
+              GitHub <LuArrowUpRight size={14} aria-hidden />
+            </a>
+          }
+        />
+        <p className='mut mt-3 max-w-md'>
+          Websites that run in the browser and apps for your phone, from the
+          first screen to the server.
+        </p>
+        <div
+          role='tablist'
+          aria-label='Project type'
+          className='mt-8 inline-flex rounded-full border p-1'
+          style={{ borderColor: "var(--ln)" }}
+        >
+          {TABS.map((t) => {
+            const on = tab === t.id;
+            const count = PROJECTS.filter((p) => p.category === t.id).length;
+            return (
+              <button
+                key={t.id}
+                type='button'
+                role='tab'
+                id={"tab-" + t.id}
+                aria-selected={on}
+                aria-controls='work-panel'
+                onClick={() => pick(t.id)}
+                className='rounded-full px-5 py-2 text-sm font-medium transition-colors'
+                style={
+                  on
+                    ? { background: "var(--fg)", color: "var(--bg)" }
+                    : { color: "var(--mut)" }
+                }
+              >
+                {t.label}
+                <span className='mono ml-2 text-[11px] opacity-70'>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </motion.div>
+      <div
+        id='work-panel'
+        role='tabpanel'
+        aria-labelledby={"tab-" + tab}
+        className='mt-8 grid gap-4 sm:grid-cols-2'
+      >
+        {items.slice(0, visible).map((p, i) => (
+          <ProjectCard key={p.id} p={p} n={i + 1} />
         ))}
       </div>
       {n > PROJECTS_PER_PAGE && (
-        <div className='border-t ln pt-10 flex flex-col items-center gap-4'>
+        <div className='mt-10 flex flex-col items-center gap-4'>
           <p className='mut text-sm' aria-live='polite'>
-            Showing {visible} of {n} projects
+            Showing {visible} of {n}
           </p>
           {left > 0 ? (
             <button
@@ -291,160 +506,224 @@ function Work() {
   );
 }
 
+/* ---------- About ---------- */
+
+const DOES_ICON = [LuSmartphone, LuGlobe, LuServer];
+
 function About() {
   const live = PROJECTS.filter((p) => p.status === "Live").length;
   const facts: [string, string][] = [
-    ["Apps live", String(live)],
-    ["Mobile", "React Native, Expo"],
-    ["Web", "React, Tailwind, Three.js"],
-    ["Backend", "Golang, MongoDB"],
+    ["Products live", String(live)],
+    ...ABOUT.facts,
   ];
   return (
-    <section id='about' className={wrap + " pb-24"}>
-      <div className='grid md:grid-cols-12 gap-10 md:gap-16 items-center border-t ln pt-20'>
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, ease }}
-          className='md:col-span-4'
-        >
-          <div className='relative max-w-sm mx-auto md:mx-0'>
-            <div
-              aria-hidden
-              className='absolute inset-0 translate-x-3 translate-y-3 rounded-3xl border-2'
-              style={{ borderColor: "var(--ac)" }}
-            />
-            <img
-              src={PROFILE.photo}
-              alt={PROFILE.photoAlt}
-              width={800}
-              height={977}
-              loading='lazy'
-              className='relative aspect-[4/5] w-full rounded-3xl object-cover object-top border ln'
-            />
-          </div>
+    <section id='about' className={wrap + " py-16"}>
+      <motion.div {...reveal}>
+        <H2 a='About' b='me.' />
+      </motion.div>
+      <div className='mt-8 grid gap-8 md:grid-cols-12 md:gap-12 items-start'>
+        <motion.div {...reveal} className='md:col-span-4'>
+          <img
+            src={PROFILE.photo}
+            alt={PROFILE.photoAlt}
+            width={800}
+            height={977}
+            loading='lazy'
+            className='aspect-[4/5] w-full max-w-sm rounded-2xl object-cover object-top border ln'
+          />
         </motion.div>
-        <div className='md:col-span-8'>
-          <h2 className='disp font-extrabold text-4xl md:text-5xl'>About</h2>
-          <div className='mt-6 space-y-4 max-w-xl leading-relaxed text-lg'>
-            {PROFILE.about.map((t) => (
+        <motion.div {...reveal} className='md:col-span-8'>
+          <div className='space-y-4 text-lg leading-relaxed max-w-xl'>
+            {ABOUT.story.map((t) => (
               <p key={t}>{t}</p>
             ))}
           </div>
-          <dl className='mt-10 grid grid-cols-2 gap-x-8 gap-y-6 max-w-xl'>
+          <ul className='mt-8 grid gap-3 sm:grid-cols-3'>
+            {ABOUT.does.map((d, i) => {
+              const Icon = DOES_ICON[i % DOES_ICON.length];
+              return (
+                <li key={d.title} className='surface p-4'>
+                  <Icon size={18} className='mut' aria-hidden />
+                  <p className='mt-3 font-medium'>{d.title}</p>
+                  <p className='mut mt-1 text-sm leading-relaxed'>{d.text}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <dl className='mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5'>
             {facts.map(([k, v]) => (
               <div key={k} className='border-t ln pt-3'>
-                <dt className='mut text-sm'>{k}</dt>
-                <dd className='mt-1 font-semibold'>{v}</dd>
+                <dt className='mono text-[11px] uppercase mut'>{k}</dt>
+                <dd className='mt-1'>{v}</dd>
               </div>
             ))}
           </dl>
-          <div className='mt-10 flex flex-wrap gap-3'>
-            <a className='btn btn-solid' href={"mailto:" + CONTACT.email}>
-              Email me
-            </a>
-            <a
-              className='btn btn-line'
-              href={RESUME}
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              View Resume
-            </a>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 
-function Stack() {
+/* ---------- Journey ---------- */
+
+const KIND_ICON: Record<Milestone["kind"], typeof LuBriefcase> = {
+  work: LuBriefcase,
+  study: LuGraduationCap,
+  training: LuAward,
+};
+
+function Journey() {
   return (
-    <section id='stack' className={wrap + " pb-24"}>
-      <h2 className='disp font-extrabold text-4xl md:text-5xl'>Stack</h2>
-      <p className='mut mt-3 max-w-lg'>
-        I take a product from the phone screen to the server, the database and
-        the site that explains it.
-      </p>
-      <div className='mt-10'>
+    <section id='journey' className={wrap + " py-16"}>
+      <motion.div {...reveal}>
+        <H2 a='Career' b='journey.' />
+      </motion.div>
+      <motion.ul {...reveal} className='mt-8 surface divide-y' style={{ borderColor: "var(--ln)" }}>
+        {JOURNEY.map((m) => {
+          const Icon = KIND_ICON[m.kind];
+          return (
+            <li
+              key={m.title + m.when}
+              className='flex items-center gap-4 px-4 py-4 sm:px-5 border-[var(--ln)]'
+            >
+              <span className='grid h-10 w-10 shrink-0 place-items-center rounded-full border ln mut'>
+                <Icon size={18} aria-hidden />
+              </span>
+              <div className='min-w-0 flex-1'>
+                <p className='font-medium leading-snug'>{m.title}</p>
+                <p className='mut text-sm'>{m.org}</p>
+              </div>
+              <div className='text-right text-sm shrink-0'>
+                <p className='mono text-xs'>{m.when}</p>
+                {m.note && <p className='mut text-xs mt-0.5'>{m.note}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </motion.ul>
+    </section>
+  );
+}
+
+/* ---------- Craft ---------- */
+
+function Craft() {
+  return (
+    <section id='craft' className={wrap + " py-16"}>
+      <motion.div {...reveal}>
+        <H2 a='Craft,' b='with code.' />
+        <p className='mut mt-3 max-w-lg'>
+          I take a product from the phone screen to the server, the database and
+          the site that explains it.
+        </p>
+      </motion.div>
+      <motion.div {...reveal} className='surface mt-8 divide-y' style={{ borderColor: "var(--ln)" }}>
         {STACK.map((g) => (
           <div
             key={g.group}
-            className='grid sm:grid-cols-[14rem_1fr] gap-4 sm:gap-6 py-6 border-t ln'
+            className='grid sm:grid-cols-[11rem_1fr] gap-3 sm:gap-6 px-4 py-5 sm:px-5 border-[var(--ln)]'
           >
-            <h3 className='font-semibold'>{g.group}</h3>
-            <motion.ul
-              variants={stagger}
-              initial='hidden'
-              whileInView='show'
-              viewport={{ once: true }}
-              className='flex flex-wrap gap-3'
-            >
+            <h3 className='mut text-sm pt-1'>{g.group}</h3>
+            <ul className='flex flex-wrap gap-2'>
               {g.items.map(({ name, Icon, color }) => (
-                <motion.li
-                  key={name}
-                  variants={rise}
-                  whileHover={{ y: -4, rotate: -2 }}
-                  className='flex items-center gap-2.5 px-4 py-2.5 rounded-xl border ln'
-                >
-                  <Icon size={22} color={color} aria-hidden />
-                  <span className='text-sm font-medium'>{name}</span>
-                </motion.li>
+                <li key={name} className='chip !px-3 !py-1.5 !text-sm'>
+                  <Icon size={16} color={color} aria-hidden />
+                  {name}
+                </li>
               ))}
-            </motion.ul>
+            </ul>
           </div>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }
 
+/* ---------- Contact + footer ---------- */
+
 function Contact() {
+  const small = [
+    { href: CONTACT.github, label: "GitHub", sub: "haile-paa", Icon: LuGithub },
+    { href: CONTACT.linkedin, label: "LinkedIn", sub: "haileyesus-404795264", Icon: LuLinkedin },
+  ];
+  const card =
+    "surface group flex items-center gap-4 p-5 transition-colors hover:border-[var(--ln-hi)]";
   return (
-    <footer id='contact' className='hero px-6 md:px-12 py-24'>
-      <div className='max-w-[1280px] mx-auto'>
-        <h2 className='disp font-extrabold text-4xl md:text-6xl max-w-2xl leading-[1.02]'>
-          Have an app in mind? Let's build it.
-        </h2>
-        <div className='mt-9 flex flex-wrap gap-3'>
-          <a className='btn' style={amberBtn} href={"mailto:" + CONTACT.email}>
-            Email me
+    <section id='contact' className={wrap + " pt-16 pb-8"}>
+      <motion.div {...reveal}>
+        <H2 a="Let's work" b='together.' />
+        <p className='mut mt-3 max-w-lg'>
+          Have an idea, a product or a role in mind? Send a note.
+        </p>
+      </motion.div>
+      <motion.div {...reveal} className='mt-8 grid gap-4 sm:grid-cols-2'>
+        <a className={card} href={"mailto:" + CONTACT.email}>
+          <span className='grid h-11 w-11 place-items-center rounded-full border ln'>
+            <LuMail size={19} aria-hidden />
+          </span>
+          <span className='min-w-0'>
+            <span className='block mut text-sm'>Email</span>
+            <span className='block truncate font-medium'>{CONTACT.email}</span>
+          </span>
+          <LuArrowUpRight size={18} className='ml-auto mut' aria-hidden />
+        </a>
+        <a className={card} href={RESUME} target='_blank' rel='noopener noreferrer'>
+          <span className='grid h-11 w-11 place-items-center rounded-full border ln'>
+            <LuFileText size={19} aria-hidden />
+          </span>
+          <span className='min-w-0'>
+            <span className='block mut text-sm'>Resume</span>
+            <span className='block font-medium'>View the PDF</span>
+          </span>
+          <LuArrowUpRight size={18} className='ml-auto mut' aria-hidden />
+        </a>
+        {small.map(({ href, label, sub, Icon }) => (
+          <a key={label} className={card} href={href} target='_blank' rel='noopener noreferrer'>
+            <span className='grid h-11 w-11 place-items-center rounded-full border ln'>
+              <Icon size={19} aria-hidden />
+            </span>
+            <span className='min-w-0'>
+              <span className='block mut text-sm'>{label}</span>
+              <span className='block truncate font-medium'>{sub}</span>
+            </span>
+            <LuArrowUpRight size={18} className='ml-auto mut' aria-hidden />
           </a>
-          <a
-            className='btn border border-[#41594F] hover:bg-white/5'
-            href={CONTACT.linkedin}
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            LinkedIn
-          </a>
-          <a
-            className='btn border border-[#41594F] hover:bg-white/5'
-            href={CONTACT.github}
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            GitHub
-          </a>
-        </div>
-        <p className='mt-20 text-sm text-[#93A39B]'>© 2026 {PROFILE.name}</p>
-      </div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className='overflow-hidden pb-28 pt-10'>
+      <p
+        aria-hidden
+        className='wordmark disp select-none text-center font-semibold leading-none text-[clamp(7rem,28vw,22rem)]'
+      >
+        Haile<span style={{ color: "var(--ac)", WebkitTextFillColor: "var(--ac)" }}>.</span>
+      </p>
+      <p className='mut text-center text-sm -mt-4 md:-mt-10 relative'>
+        © 2026 {PROFILE.name}
+      </p>
     </footer>
   );
 }
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion='user'>
       <main>
         <Hero />
         <Work />
         <About />
-        <Stack />
+        <Journey />
+        <Craft />
         <Contact />
       </main>
+      <Footer />
+      <Dock />
       <Chat />
-    </>
+    </MotionConfig>
   );
 }
